@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "partials/_status.html" import badge with context %}
+{% block title %}Procurement desk &middot; CampusProcure{% endblock %}
+{% block crumb %}<span>Workspace</span><span class="sep">/</span><b>Procurement desk</b>{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>Procurement desk</h1><div class="sub">Everything waiting on the purchase cell, newest first.</div></div>
+  <div class="acts">
+    <a class="btn sec" href="{{ url_for('vendors.new') }}">+ Register vendor</a>
+    <a class="btn" href="{{ url_for('orders.index') }}">Open orders</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="row"><span class="k">Awaiting review</span><span class="sq amber">&#9687;</span></div>
+    <div class="v">{{ counters.awaiting }}</div><div class="n">submitted, no decision yet</div></div>
+  <div class="stat"><div class="row"><span class="k">Under review</span><span class="sq blue">&#9636;</span></div>
+    <div class="v">{{ counters.under_review }}</div><div class="n">quotations being collected</div></div>
+  <div class="stat"><div class="row"><span class="k">Approved</span><span class="sq green">&#10003;</span></div>
+    <div class="v">{{ counters.approved }}</div><div class="n">ready to order</div></div>
+  <div class="stat"><div class="row"><span class="k">Open orders</span><span class="sq purple">&#9639;</span></div>
+    <div class="v">{{ counters.open_orders }}</div><div class="n">issued, not yet received</div></div>
+</div>
+
+<div class="card" style="margin-bottom:14px">
+  <div class="card-h"><h2>Review queue</h2><span class="badge b-rev">{{ queue|length }} in the queue</span></div>
+  <div class="card-b tight">
+    {% if queue %}
+    <table class="stack">
+      <thead><tr><th>Requisition</th><th class="hide-sm">Department</th><th class="num">Estimated</th>
+        <th class="num">Quotes</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for r in queue %}
+        <tr>
+          <td class="cell-main"><div class="t-main">{{ r.title }}</div>
+            <div class="t-sub">{{ r.number }} &middot; {{ r.requester.name if r.requester }} &middot; needed {{ r.needed_by|short_date }}</div></td>
+          <td class="hide-sm" data-label="Dept">{{ r.department.code if r.department }}</td>
+          <td class="num" data-label="Estimated">{{ r.estimated_cost|money }}</td>
+          <td class="num" data-label="Quotes">{{ r.quotations|length }}</td>
+          <td data-label="Status">{{ badge(r.status) }}</td>
+          <td class="cell-act"><a class="btn sec sm" href="{{ url_for('requisitions.detail', requisition_id=r.id) }}">Review</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="card-b" style="text-align:center;padding:34px 16px">
+      <p style="font-weight:600">The queue is empty</p>
+      <p class="hint" style="margin-top:4px">Every requisition has been decided.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>Budget position</h2><span class="badge b-mut">{{ departments|length }} departments</span>
+    <div class="acts"><span class="hint hide-sm">{{ committed|money }} committed overall</span></div></div>
+  <div class="card-b tight">
+    <table class="stack">
+      <thead><tr><th>Department</th><th class="num">Annual</th><th class="num">Committed</th>
+        <th class="num">Available</th><th style="width:150px" class="hide-sm">Used</th></tr></thead>
+      <tbody>
+        {% for d in departments %}
+        <tr>
+          <td class="cell-main"><div class="t-main">{{ d.code }}</div><div class="t-sub">{{ d.name }}</div></td>
+          <td class="num" data-label="Annual">{{ d.budget_annual|money }}</td>
+          <td class="num" data-label="Committed">{{ d.budget_committed|money }}</td>
+          <td class="num" data-label="Available" style="color:var(--ok);font-weight:600">{{ d.available|money }}</td>
+          <td class="hide-sm"><div class="bar" style="margin:0"><span style="width:{{ d.used_pct }}%"></span></div></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

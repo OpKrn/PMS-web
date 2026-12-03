@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Vendors &middot; CampusProcure{% endblock %}
+{% block crumb %}<span>Workspace</span><span class="sep">/</span><b>Vendors</b>{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>Vendors</h1><div class="sub">Registered suppliers the purchase cell may invite to quote.</div></div>
+  <div class="acts">
+    {% if g.user.role in ('officer','approver') %}<a class="btn" href="{{ url_for('vendors.new') }}">+ Register vendor</a>{% endif %}
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:14px">
+  <form class="card-b" method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+    <div class="field" style="flex:1;min-width:200px">
+      <label for="q">Search by name</label>
+      <input id="q" name="q" value="{{ filters.q }}" placeholder="Vendor name">
+    </div>
+    <div class="field" style="min-width:170px">
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        <option value="">All categories</option>
+        {% for c in categories %}<option value="{{ c }}" {{ 'selected' if filters.category == c }}>{{ c }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field" style="min-width:150px">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">All</option>
+        <option value="Active" {{ 'selected' if filters.status == 'Active' }}>Active</option>
+        <option value="Blacklisted" {{ 'selected' if filters.status == 'Blacklisted' }}>Blacklisted</option>
+      </select>
+    </div>
+    <button class="btn sec" type="submit">Filter</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>Vendor list</h2><span class="badge b-mut">{{ vendors|length }} vendors</span></div>
+  <div class="card-b tight">
+    {% if vendors %}
+    <table class="stack">
+      <thead><tr><th>Vendor</th><th class="hide-sm">Category</th><th class="hide-sm">GSTIN</th>
+        <th class="hide-sm">Contact</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for v in vendors %}
+        <tr>
+          <td class="cell-main"><div class="t-main">{{ v.name }}</div><div class="t-sub">{{ v.category }}</div></td>
+          <td class="hide-sm" data-label="Category">{{ v.category }}</td>
+          <td class="hide-sm" data-label="GSTIN"><span class="mono">{{ v.gstin }}</span></td>
+          <td class="hide-sm" data-label="Contact"><div class="t-sub">{{ v.email or '&mdash;' }}</div><div class="t-sub">{{ v.phone or '' }}</div></td>
+          <td data-label="Status"><span class="badge {{ v.badge_class }}">{{ v.status }}</span></td>
+          <td class="cell-act">
+            {% if g.user.role in ('officer','approver') %}
+            <form method="post" action="{{ url_for('vendors.toggle', vendor_id=v.id) }}">
+              <button class="btn sec sm" type="submit">{{ 'Restore' if not v.is_active else 'Blacklist' }}</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="card-b" style="text-align:center;padding:34px 16px">
+      <p style="font-weight:600">No vendor matches</p>
+      <p class="hint" style="margin-top:4px">Clear the filters or register a new vendor.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

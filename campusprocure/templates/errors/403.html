@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not allowed &middot; CampusProcure</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<div style="min-height:100vh;display:grid;place-items:center;padding:24px">
+  <div class="card" style="max-width:430px;width:100%;text-align:center;padding:34px 26px">
+    <div class="s-logo" style="margin:0 auto 14px;width:40px;height:40px;font-size:17px;border-radius:11px">403</div>
+    <h1 style="margin-bottom:6px">Not allowed</h1>
+    <p class="hint" style="margin-bottom:18px">Your role does not permit this action.</p>
+    <a class="btn" href="{{ url_for('main.home') }}" style="justify-content:center">Back to CampusProcure</a>
+  </div>
+</div>
+</body>
+</html>

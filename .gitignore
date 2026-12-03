@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Application state
+instance/
+.secret_key
+*.db
+*.sqlite3
+
+# Environment
+.env
+
+# Editors
+.vscode/
+.idea/
+.DS_Store

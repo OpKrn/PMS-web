@@ -1,0 +1,33 @@
+# Render blueprint: create the web service and its database together.
+# Dashboard > New > Blueprint, point it at the repository, apply.
+services:
+  - type: web
+    name: campusprocure
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 3 --threads 4 --timeout 60
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.6
+      - key: SECRET_KEY
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: SEED_DEMO
+        value: "1"
+      - key: DEMO_PASSWORD
+        sync: false          # set your own value in the dashboard
+      - key: DATABASE_URL
+        fromDatabase:
+          name: campusprocure-db
+          property: connectionString
+
+databases:
+  - name: campusprocure-db
+    plan: free
+    region: singapore
+    databaseName: campusprocure
+    user: campusprocure

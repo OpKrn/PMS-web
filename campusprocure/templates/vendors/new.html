@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Register a vendor &middot; CampusProcure{% endblock %}
+{% block crumb %}<span>Workspace</span><span class="sep">/</span><a href="{{ url_for('vendors.index') }}">Vendors</a><span class="sep">/</span><b>New</b>{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>Register a vendor</h1><div class="sub">A registered vendor can be invited to quote against a requisition.</div></div>
+  <div class="acts"><a class="btn sec" href="{{ url_for('vendors.index') }}">Cancel</a></div>
+</div>
+
+<div class="card">
+  <form method="post">
+    <div class="card-h"><h2>Vendor details</h2></div>
+    <div class="card-b">
+      <div class="form-grid">
+        <div class="field full">
+          <label for="name">Vendor name<span class="req">*</span></label>
+          <input id="name" name="name" required maxlength="140" value="{{ form.get('name', '') }}">
+        </div>
+        <div class="field">
+          <label for="category">Category<span class="req">*</span></label>
+          <select id="category" name="category" required>
+            {% for c in categories %}<option value="{{ c }}" {{ 'selected' if form.get('category') == c }}>{{ c }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="gstin">GSTIN<span class="req">*</span></label>
+          <input id="gstin" name="gstin" required maxlength="15" minlength="15" value="{{ form.get('gstin', '') }}">
+          <div class="hint">Exactly 15 characters.</div>
+        </div>
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" value="{{ form.get('email', '') }}">
+        </div>
+        <div class="field">
+          <label for="phone">Telephone</label>
+          <input id="phone" name="phone" value="{{ form.get('phone', '') }}">
+        </div>
+      </div>
+    </div>
+    <div class="form-foot">
+      <span class="note">The vendor starts with the status Active.</span>
+      <a class="btn sec" href="{{ url_for('vendors.index') }}">Cancel</a>
+      <button class="btn" type="submit">Register vendor</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

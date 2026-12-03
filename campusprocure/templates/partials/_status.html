@@ -1,0 +1,3 @@
+{% macro badge(status) -%}
+<span class="badge {{ STATUS_CLASSES.get(status, 'b-mut') }}">{{ status }}</span>
+{%- endmacro %}

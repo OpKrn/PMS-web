@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "partials/_status.html" import badge with context %}
+{% block title %}Requisitions &middot; CampusProcure{% endblock %}
+{% block crumb %}<span>Workspace</span><span class="sep">/</span><b>Requisitions</b>{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>{{ 'All requisitions' if g.user.role in ('officer','approver','finance') else 'My requisitions' }}</h1>
+    <div class="sub">{{ requisitions|length }} record{{ '' if requisitions|length == 1 else 's' }} &middot; newest first</div></div>
+  <div class="acts"><a class="btn" href="{{ url_for('requisitions.new') }}">+ Raise requisition</a></div>
+</div>
+
+<div class="card" style="margin-bottom:14px">
+  <form class="card-b" method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+    <div class="field" style="flex:1;min-width:190px">
+      <label for="q">Search</label>
+      <input id="q" name="q" placeholder="Title or requisition number" value="{{ filters.q }}">
+    </div>
+    <div class="field" style="min-width:160px">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">All statuses</option>
+        {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if filters.status == s }}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field" style="min-width:160px">
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        <option value="">All categories</option>
+        {% for c in categories %}<option value="{{ c }}" {{ 'selected' if filters.category == c }}>{{ c }}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="btn sec" type="submit">Apply</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>Results</h2><span class="badge b-mut">{{ requisitions|length }} requisitions</span></div>
+  <div class="card-b tight">
+    {% if requisitions %}
+    <table class="stack">
+      <thead><tr><th>Requisition</th><th class="hide-sm">Category</th><th class="num">Estimated</th>
+        <th class="hide-sm">Needed by</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for r in requisitions %}
+        <tr>
+          <td class="cell-main"><div class="t-main">{{ r.title }}</div><div class="t-sub">{{ r.number }}{% if r.department %} &middot; {{ r.department.code }}{% endif %}</div></td>
+          <td class="hide-sm" data-label="Category">{{ r.category }}</td>
+          <td class="num" data-label="Estimated">{{ r.estimated_cost|money }}</td>
+          <td class="hide-sm" data-label="Needed by">{{ r.needed_by|short_date }}</td>
+          <td data-label="Status">{{ badge(r.status) }}</td>
+          <td class="cell-act"><a href="{{ url_for('requisitions.detail', requisition_id=r.id) }}">Open</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="card-b" style="text-align:center;padding:38px 16px">
+      <p style="font-weight:600">Nothing matches</p>
+      <p class="hint" style="margin-top:4px">Clear the filters, or raise a new requisition.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "partials/_status.html" import badge with context %}
+{% block title %}Dashboard &middot; CampusProcure{% endblock %}
+{% block crumb %}<span>Workspace</span><span class="sep">/</span><b>Dashboard</b>{% endblock %}
+{% block content %}
+<div class="head">
+  <div>
+    <h1>{% if g.user.role == 'requester' %}My requisitions{% else %}Dashboard{% endif %}</h1>
+    <div class="sub">{{ g.user.department.name if g.user.department else 'No department' }} &middot; financial year</div>
+  </div>
+  <div class="acts">
+    <a class="btn sec" href="{{ url_for('orders.index') }}">View orders</a>
+    <a class="btn" href="{{ url_for('requisitions.new') }}">+ Raise requisition</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="row"><span class="k">Requisitions</span><span class="sq blue">&#9636;</span></div>
+    <div class="v">{{ counters.total }}</div><div class="n">raised in total</div></div>
+  <div class="stat"><div class="row"><span class="k">Awaiting decision</span><span class="sq amber">&#9687;</span></div>
+    <div class="v">{{ counters.waiting }}</div><div class="n">submitted or under review</div></div>
+  <div class="stat"><div class="row"><span class="k">Orders raised</span><span class="sq purple">&#9639;</span></div>
+    <div class="v">{{ counters.orders }}</div><div class="n">purchase orders</div></div>
+  <div class="stat"><div class="row"><span class="k">Available balance</span><span class="sq green">&#8377;</span></div>
+    <div class="v">{{ (department.available if department else 0)|money }}</div><div class="n">of {{ (department.budget_annual if department else 0)|money }}</div></div>
+</div>
+
+{% if department %}
+<div class="card" style="margin-bottom:14px">
+  <div class="card-h"><h2>Department budget</h2><span class="badge b-mut">{{ department.code }}</span>
+    <div class="acts"><span class="hint">{{ department.name }}</span></div></div>
+  <div class="budget">
+    <div><div class="k">Annual budget</div><div class="v">{{ department.budget_annual|money }}</div>
+      <div class="bar"><span style="width:{{ department.used_pct }}%"></span></div>
+      <div class="fine">{{ department.used_pct }}% committed this year</div></div>
+    <div><div class="k">Committed</div><div class="v">{{ department.budget_committed|money }}</div>
+      <div class="fine">sum of the orders raised</div></div>
+    <div><div class="k">Available</div><div class="v" style="color:var(--ok)">{{ department.available|money }}</div>
+      <div class="fine">checked again when an order is issued</div></div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-h"><h2>Recent requisitions</h2>
+    <div class="acts"><a class="btn sec sm" href="{{ url_for('requisitions.index') }}">See all</a></div></div>
+  <div class="card-b tight">
+    {% if requisitions %}
+    <table class="stack">
+      <thead><tr><th>Requisition</th><th class="hide-sm">Category</th><th class="num">Estimated</th>
+        <th class="hide-sm">Raised</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for r in requisitions %}
+        <tr>
+          <td class="cell-main"><div class="t-main">{{ r.title }}</div><div class="t-sub">{{ r.number }}{% if r.requester %} &middot; {{ r.requester.name }}{% endif %}</div></td>
+          <td class="hide-sm" data-label="Category">{{ r.category }}</td>
+          <td class="num" data-label="Estimated">{{ r.estimated_cost|money }}</td>
+          <td class="hide-sm" data-label="Raised">{{ r.created_at|short_date }}</td>
+          <td data-label="Status">{{ badge(r.status) }}</td>
+          <td class="cell-act"><a href="{{ url_for('requisitions.detail', requisition_id=r.id) }}">Open</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="card-b" style="text-align:center;padding:38px 16px">
+      <p style="font-weight:600">No requisitions yet</p>
+      <p class="hint" style="margin-top:4px">Raise the first one and it will appear here with its status.</p>
+      <a class="btn" href="{{ url_for('requisitions.new') }}" style="margin-top:14px">+ Raise requisition</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

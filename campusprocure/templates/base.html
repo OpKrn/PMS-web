@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}CampusProcure{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<input type="checkbox" class="navcb" id="navtoggle">
+<div class="shell">
+  <aside class="sidebar">
+    <div class="s-brand"><span class="s-logo">C</span> CampusProcure</div>
+    <div class="s-sec">Workspace</div>
+    <nav class="s-nav">
+      {% if g.user.role in ('officer', 'approver') %}
+      <a href="{{ url_for('desk.index') }}" class="{{ 'on' if request.endpoint == 'desk.index' }}"><span class="ic">&#9638;</span> Procurement desk</a>
+      <a href="{{ url_for('requisitions.index') }}" class="{{ 'on' if request.endpoint == 'requisitions.index' }}"><span class="ic">&#9636;</span> All requisitions</a>
+      {% else %}
+      <a href="{{ url_for('main.dashboard') }}" class="{{ 'on' if request.endpoint == 'main.dashboard' }}"><span class="ic">&#9638;</span> Dashboard</a>
+      <a href="{{ url_for('requisitions.index') }}" class="{{ 'on' if request.endpoint == 'requisitions.index' }}"><span class="ic">&#9636;</span> {{ 'All requisitions' if g.user.role == 'finance' else 'My requisitions' }}</a>
+      {% endif %}
+      <a href="{{ url_for('vendors.index') }}" class="{{ 'on' if request.endpoint in ('vendors.index', 'vendors.new') }}"><span class="ic">&#9637;</span> Vendors</a>
+      <a href="{{ url_for('orders.index') }}" class="{{ 'on' if request.endpoint == 'orders.index' }}"><span class="ic">&#9639;</span> Purchase orders</a>
+    </nav>
+    <div class="s-sec">Account</div>
+    <nav class="s-nav">
+      <a href="{{ url_for('main.dashboard') }}" class="{{ 'on' if request.endpoint == 'main.dashboard' }}"><span class="ic">&#9678;</span> Department budget</a>
+      <a href="{{ url_for('main.home') }}"><span class="ic">&#9881;</span> About CampusProcure</a>
+    </nav>
+    <div class="s-foot">
+      <div class="avatar">{{ g.user.initials }}</div>
+      <div class="u"><b>{{ g.user.name }}</b>{{ g.user.role_label }}{% if g.user.department %} &middot; {{ g.user.department.code }}{% endif %}</div>
+      <form method="post" action="{{ url_for('auth.logout') }}"><button type="submit">Out</button></form>
+    </div>
+  </aside>
+  <label class="overlay" for="navtoggle"></label>
+  <div class="main">
+    <div class="topbar2">
+      <label class="burger" for="navtoggle">&#9776;</label>
+      <div class="crumb">{% block crumb %}{% endblock %}</div>
+      <div class="tb-right">
+        <form class="search" method="get" action="{{ url_for('requisitions.index') }}">
+          <span>&#9906;</span><input name="q" placeholder="Search requisitions&hellip;" value="{{ request.args.get('q', '') }}">
+        </form>
+        <span class="badge b-mut">{{ g.user.role_label }}</span>
+      </div>
+    </div>
+    <div class="content">
+      {% include "partials/_flash.html" %}
+      {% block content %}{% endblock %}
+      <div class="foot">
+        <span>CampusProcure v{{ config.APP_VERSION }} &middot; Flask 3 &middot; {{ 'PostgreSQL' if config.SQLALCHEMY_DATABASE_URI.startswith('postgres') else 'SQLite' }}</span>
+        <span class="stamp">build {{ config.BUILD_STAMP }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

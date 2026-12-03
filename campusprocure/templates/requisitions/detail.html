@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% from "partials/_status.html" import badge with context %}
+{% block title %}{{ req.number }} &middot; CampusProcure{% endblock %}
+{% block crumb %}<span>Workspace</span><span class="sep">/</span><a href="{{ url_for('requisitions.index') }}">Requisitions</a><span class="sep">/</span><b>{{ req.number }}</b>{% endblock %}
+{% block content %}
+{% set flow = ['Submitted', 'Under review', 'Approved', 'Ordered', 'Received'] %}
+{% set step = flow.index(req.status) if req.status in flow else -1 %}
+<div class="head">
+  <div><h1>{{ req.title }}</h1>
+    <div class="sub"><span class="mono">{{ req.number }}</span> &middot; {{ req.requester.name if req.requester }} &middot; {{ req.department.name if req.department }} &middot; raised {{ req.created_at|short_date }}</div></div>
+  <div class="acts">
+    <a class="btn sec" href="{{ url_for('requisitions.index') }}">&larr; Back to list</a>
+    <span class="badge {{ req.badge_class }}" style="align-self:center;padding:6px 11px">{{ req.status }}</span>
+  </div>
+</div>
+
+<div class="split">
+  <div style="display:flex;flex-direction:column;gap:14px">
+
+    <div class="card">
+      <div class="card-h"><h2>Comparative statement</h2>
+        {% if statement %}<span class="badge b-l1">L1 &middot; {{ statement[0].quotation.amount|money }}</span>{% endif %}
+        {% if g.user.role in ('officer','approver') and not req.purchase_order %}
+        <div class="acts"><a class="btn sec sm" href="#quote-form">+ Record quotation</a></div>
+        {% endif %}
+      </div>
+      <div class="card-b tight">
+        {% if statement %}
+        <table class="stack">
+          <thead><tr><th>Rank</th><th>Vendor</th><th class="num">Amount</th>
+            <th class="num hide-sm">Delivery</th><th class="num">vs L1</th><th></th></tr></thead>
+          <tbody>
+            {% for row in statement %}
+            <tr {% if row.is_lowest %}style="background:#fffdf7"{% endif %}>
+              <td class="cell-main"><span class="badge {{ 'b-l1' if row.is_lowest else 'b-mut' }} nodot">{{ row.rank }}</span></td>
+              <td data-label="Vendor"><div class="t-main">{{ row.quotation.vendor.name }}</div>
+                <div class="t-sub">{{ row.quotation.vendor.status }} &middot; {{ row.quotation.vendor.gstin }}</div></td>
+              <td class="num" data-label="Amount" {% if row.is_lowest %}style="font-weight:650"{% endif %}>{{ row.quotation.amount|money }}</td>
+              <td class="num hide-sm" data-label="Delivery">{{ row.quotation.delivery_days }} days</td>
+              <td class="num" data-label="vs L1" {% if row.is_lowest %}style="color:var(--muted)"{% else %}style="color:var(--bad)"{% endif %}>
+                {% if row.is_lowest %}&mdash;{% else %}+{{ row.difference|money }}{% endif %}</td>
+              <td class="cell-act">
+                {% if g.user.role in ('officer','approver') and not req.purchase_order and req.status == 'Approved' %}
+                <form method="post" action="{{ url_for('requisitions.issue_order', requisition_id=req.id) }}">
+                  <input type="hidden" name="quotation_id" value="{{ row.quotation.id }}">
+                  <button class="btn {{ 'sm' if row.is_lowest else 'sec sm' }}" type="submit">Issue PO</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="card-b" style="text-align:center;padding:30px 16px">
+          <p style="font-weight:600">No quotation recorded yet</p>
+          <p class="hint" style="margin-top:4px">Record at least two to build a comparative statement.</p>
+        </div>
+        {% endif %}
+      </div>
+      {% if statement and statement[0].quotation.note %}
+      <div class="card-b" style="border-top:1px solid var(--line);padding-top:13px">
+        <div class="note"><b>{{ statement[0].quotation.vendor.name }}</b> &middot; &ldquo;{{ statement[0].quotation.note }}&rdquo;</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Requisition</h2><span class="badge b-mut">{{ req.category }}</span></div>
+      <div class="card-b">
+        <dl class="kv">
+          <dt>Estimated cost</dt><dd>{{ req.estimated_cost|money }}</dd>
+          <dt>Needed by</dt><dd>{{ req.needed_by|short_date }}</dd>
+          <dt>Department</dt><dd>{{ req.department.name if req.department }} ({{ req.department.code if req.department }})</dd>
+          <dt>Budget available</dt><dd>{{ department.available|money if department else '&mdash;' }} of {{ department.budget_annual|money if department else '&mdash;' }}</dd>
+          <dt>Justification</dt><dd style="font-weight:400">{{ req.justification }}</dd>
+          {% if req.officer_note %}<dt>Officer note</dt><dd style="font-weight:400">{{ req.officer_note }}</dd>{% endif %}
+        </dl>
+      </div>
+    </div>
+
+    {% if req.purchase_order %}
+    <div class="card">
+      <div class="card-h"><h2>Purchase order</h2>
+        <span class="badge {{ req.purchase_order.badge_class }}">{{ req.purchase_order.status }}</span></div>
+      <div class="card-b">
+        <dl class="kv">
+          <dt>Order number</dt><dd><span class="mono">{{ req.purchase_order.po_number }}</span></dd>
+          <dt>Vendor</dt><dd>{{ req.purchase_order.vendor.name }}</dd>
+          <dt>Amount</dt><dd>{{ req.purchase_order.amount|money }}</dd>
+          <dt>Issued on</dt><dd>{{ req.purchase_order.issued_on|short_date }}</dd>
+          {% if req.purchase_order.received_on %}<dt>Received on</dt><dd>{{ req.purchase_order.received_on|short_date }}</dd>{% endif %}
+        </dl>
+        {% if g.user.role in ('officer','approver') and req.purchase_order.status == 'Issued' %}
+        <form method="post" action="{{ url_for('orders.receive', order_id=req.purchase_order.id) }}" style="margin-top:13px">
+          <button class="btn ok" type="submit">Mark as received</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if g.user.role in ('officer','approver') and not req.purchase_order %}
+    <div class="card" id="quote-form">
+      <div class="card-h"><h2>Record a quotation</h2></div>
+      <form method="post" action="{{ url_for('requisitions.add_quotation', requisition_id=req.id) }}">
+        <div class="card-b">
+          <div class="form-grid">
+            <div class="field">
+              <label for="vendor_id">Vendor<span class="req">*</span></label>
+              <select id="vendor_id" name="vendor_id" required>
+                <option value="">Choose an active vendor</option>
+                {% for v in vendors %}<option value="{{ v.id }}">{{ v.name }} &middot; {{ v.category }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label for="amount">Amount (&#8377;)<span class="req">*</span></label>
+              <input id="amount" name="amount" inputmode="decimal" required>
+            </div>
+            <div class="field">
+              <label for="delivery_days">Delivery (days)</label>
+              <input id="delivery_days" name="delivery_days" type="number" min="1" value="7">
+            </div>
+            <div class="field">
+              <label for="note">Note</label>
+              <input id="note" name="note" placeholder="GST inclusive, warranty, quotation date">
+            </div>
+          </div>
+        </div>
+        <div class="form-foot"><span class="note">One quotation per vendor per requisition.</span>
+          <button class="btn" type="submit">Record quotation</button></div>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div class="card">
+      <div class="card-h"><h2>Status</h2></div>
+      <div class="card-b">
+        <ul class="timeline">
+          {% for name in flow %}
+          <li class="{% if step > loop.index0 %}done{% elif step == loop.index0 %}now{% endif %}">
+            <b>{{ name }}</b>
+            {% if name == 'Submitted' %}{{ req.created_at|short_date }}{% elif name == 'Received' %}closes the requisition{% else %}step {{ loop.index }} of 5{% endif %}
+          </li>
+          {% endfor %}
+          {% if req.status == 'Rejected' %}
+          <li class="now" style="color:var(--bad)"><b style="color:var(--bad)">Rejected</b>the requisition is closed</li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+
+    {% if g.user.role in ('officer','approver') and req.status not in ('Ordered','Received') %}
+    <div class="card">
+      <div class="card-h"><h2>Record a decision</h2></div>
+      <form method="post" action="{{ url_for('requisitions.decide', requisition_id=req.id) }}">
+        <div class="card-b decision">
+          <div class="radios">
+            <label><input type="radio" name="decision" value="review" {{ 'checked' if req.status == 'Submitted' }}> Under review</label>
+            <label><input type="radio" name="decision" value="approve" {{ 'checked' if req.status == 'Under review' }}> Approve</label>
+            <label><input type="radio" name="decision" value="reject"> Reject</label>
+          </div>
+          <div class="field">
+            <label for="officer_note">Note for the requester</label>
+            <textarea id="officer_note" name="officer_note" style="min-height:66px">{{ req.officer_note or '' }}</textarea>
+          </div>
+          <button class="btn ok" type="submit" style="justify-content:center">Save decision</button>
+          <div class="hint">{% if g.user.role == 'approver' %}You may sanction the purchase.{% else %}An approver sanctions; an officer records the recommendation.{% endif %}</div>
+        </div>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

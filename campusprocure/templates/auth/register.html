@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create an account &middot; CampusProcure</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-left">
+    <div class="s-brand"><span class="s-logo">C</span> CampusProcure</div>
+    <h2>Create your staff account.</h2>
+    <p>Every account starts with the requester role. The purchase cell grants officer and approver rights separately.</p>
+    <div class="lfeat"><i>1</i><span>One account per staff member.</span></div>
+    <div class="lfeat"><i>2</i><span>Your department decides the budget your requisitions draw on.</span></div>
+  </div>
+  <div class="login-right">
+    <div class="login-box">
+      <h1>Create an account</h1>
+      <p class="sub">For teaching and non-teaching staff.</p>
+      {% include "partials/_flash.html" %}
+      <form method="post">
+        <div class="field">
+          <label for="name">Full name<span class="req">*</span></label>
+          <input id="name" name="name" required value="{{ form.get('name', '') }}">
+        </div>
+        <div class="field">
+          <label for="email">E-mail address<span class="req">*</span></label>
+          <input id="email" name="email" type="email" required value="{{ form.get('email', '') }}">
+        </div>
+        <div class="field">
+          <label for="department_id">Department<span class="req">*</span></label>
+          <select id="department_id" name="department_id" required>
+            <option value="">Choose a department</option>
+            {% for d in departments %}
+            <option value="{{ d.id }}" {{ 'selected' if form.get('department_id')|string == d.id|string }}>{{ d.name }} ({{ d.code }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="password">Password<span class="req">*</span></label>
+          <input id="password" name="password" type="password" required minlength="8">
+          <div class="hint">At least 8 characters. Stored only as a salted hash.</div>
+        </div>
+        <button class="btn" type="submit" style="justify-content:center;margin-top:3px">Create account</button>
+      </form>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:13px">
+        Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

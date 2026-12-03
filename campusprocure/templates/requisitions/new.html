@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Raise a requisition &middot; CampusProcure{% endblock %}
+{% block crumb %}<span>Workspace</span><span class="sep">/</span><span>Requisitions</span><span class="sep">/</span><b>New</b>{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>Raise a requisition</h1>
+    <div class="sub">It reaches the purchase cell as <b>Submitted</b> and you can track it from here.</div></div>
+  <div class="acts"><a class="btn sec" href="{{ url_for('requisitions.index') }}">Cancel</a></div>
+</div>
+
+<div class="card">
+  <form method="post">
+    <div class="card-h"><h2>Request details</h2>
+      {% if department %}<span class="badge b-mut">{{ department.code }} &middot; {{ department.available|money }} available</span>{% endif %}</div>
+    <div class="card-b">
+      <div class="form-grid">
+        <div class="field full">
+          <label for="title">Title<span class="req">*</span></label>
+          <input id="title" name="title" required maxlength="160" value="{{ form.get('title', '') }}">
+          <div class="hint">Short and specific &mdash; it is the line the officer sees in the queue.</div>
+        </div>
+        <div class="field">
+          <label for="category">Category<span class="req">*</span></label>
+          <select id="category" name="category" required>
+            {% for c in categories %}<option value="{{ c }}" {{ 'selected' if form.get('category') == c }}>{{ c }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="needed_by">Needed by<span class="req">*</span></label>
+          <input id="needed_by" name="needed_by" type="date" value="{{ form.get('needed_by', '') }}">
+        </div>
+        <div class="field">
+          <label for="estimated_cost">Estimated cost (&#8377;)<span class="req">*</span></label>
+          <input id="estimated_cost" name="estimated_cost" inputmode="decimal" required value="{{ form.get('estimated_cost', '') }}">
+          <div class="hint">The final figure comes from the L1 quotation.</div>
+        </div>
+        <div class="field">
+          <label>Department</label>
+          <input value="{{ department.name ~ ' (' ~ department.code ~ ')' if department else 'Not set' }}" disabled style="background:#f9fafb;color:var(--muted)">
+          <div class="hint">Taken from your account.</div>
+        </div>
+        <div class="field full">
+          <label for="justification">Justification<span class="req">*</span></label>
+          <textarea id="justification" name="justification" required>{{ form.get('justification', '') }}</textarea>
+          <div class="hint">Why the college should spend this money &mdash; read by the officer and the approver.</div>
+        </div>
+      </div>
+    </div>
+    <div class="form-foot">
+      <span class="note">Fields marked * are mandatory.</span>
+      <a class="btn sec" href="{{ url_for('requisitions.index') }}">Cancel</a>
+      <button class="btn" type="submit">Submit requisition</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

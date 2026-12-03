@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Purchase orders &middot; CampusProcure{% endblock %}
+{% block crumb %}<span>Workspace</span><span class="sep">/</span><b>Purchase orders</b>{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>Purchase orders</h1><div class="sub">{{ orders|length }} order{{ '' if orders|length == 1 else 's' }} issued.</div></div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>Issued orders</h2><span class="badge b-mut">{{ orders|length }}</span></div>
+  <div class="card-b tight">
+    {% if orders %}
+    <table class="stack">
+      <thead><tr><th>Order</th><th class="hide-sm">Vendor</th><th class="num">Amount</th>
+        <th class="hide-sm">Issued</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td class="cell-main"><div class="t-main mono">{{ o.po_number }}</div>
+            <div class="t-sub">{{ o.requisition.title if o.requisition }}</div></td>
+          <td class="hide-sm" data-label="Vendor">{{ o.vendor.name if o.vendor }}</td>
+          <td class="num" data-label="Amount">{{ o.amount|money }}</td>
+          <td class="hide-sm" data-label="Issued">{{ o.issued_on|short_date }}</td>
+          <td data-label="Status"><span class="badge {{ o.badge_class }}">{{ o.status }}</span></td>
+          <td class="cell-act">
+            {% if g.user.role in ('officer','approver') and o.status == 'Issued' %}
+            <form method="post" action="{{ url_for('orders.receive', order_id=o.id) }}">
+              <button class="btn sec sm" type="submit">Mark received</button>
+            </form>
+            {% elif o.received_on %}
+            <span class="t-sub">{{ o.received_on|short_date }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="card-b" style="text-align:center;padding:34px 16px">
+      <p style="font-weight:600">No purchase order yet</p>
+      <p class="hint" style="margin-top:4px">An order is issued from an approved requisition, against a chosen quotation.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

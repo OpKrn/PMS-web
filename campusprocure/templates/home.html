@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusProcure &middot; College Procurement Management System</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-left">
+    <div class="s-brand"><span class="s-logo">C</span> CampusProcure</div>
+    <h2>Every purchase, one tracked workflow.</h2>
+    <p>Requisition, quotation, comparison, order and receipt for the whole college &mdash; with the department budget checked at every step.</p>
+    <div class="lfeat"><i>1</i><span>Raise a requisition in one sitting and follow its status.</span></div>
+    <div class="lfeat"><i>2</i><span>Vendor quotations ranked automatically, L1 marked.</span></div>
+    <div class="lfeat"><i>3</i><span>No order can cross the department's available balance.</span></div>
+    <div style="font-size:11.5px;color:#7d92a8;margin-top:6px">College Procurement Management System &middot; v{{ config.APP_VERSION }}</div>
+  </div>
+  <div class="login-right">
+    <div class="login-box">
+      <h1>College procurement, tracked</h1>
+      <p class="sub">Sign in to raise a requisition or to process the purchase queue.</p>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <a class="btn" href="{{ url_for('auth.login') }}" style="justify-content:center">Sign in</a>
+        <a class="btn sec" href="{{ url_for('auth.register') }}" style="justify-content:center">Create an account</a>
+      </div>
+      <div class="demo">
+        <b>Demonstration accounts</b>
+        Requester <code>requester@campus.test</code><br>
+        Officer <code>officer@campus.test</code><br>
+        Approver <code>approver@campus.test</code><br>
+        Password for all three <code>campus123</code>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:14px;display:flex;gap:14px">
+        <span>{{ stats.departments }} departments</span>
+        <span>{{ stats.vendors }} vendors</span>
+        <span>{{ stats.requisitions }} requisitions</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
