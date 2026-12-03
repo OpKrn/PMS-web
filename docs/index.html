@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1b2a">
+  <meta name="description" content="CampusProcure is a college procurement management system demo.">
+  <title>CampusProcure — Procurement workspace</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" aria-label="CampusProcure dashboard">
+        <span class="brand-mark">C</span><span>CampusProcure</span>
+      </a>
+      <p class="nav-label">Workspace</p>
+      <nav class="navigation" aria-label="Main navigation">
+        <a class="nav-link active" href="#dashboard" data-view="dashboard"><span aria-hidden="true">▦</span> Dashboard</a>
+        <a class="nav-link" href="#requisitions" data-view="requisitions"><span aria-hidden="true">▤</span> Requisitions <span class="nav-count">5</span></a>
+        <a class="nav-link" href="#vendors" data-view="vendors"><span aria-hidden="true">♧</span> Vendors</a>
+        <a class="nav-link" href="#orders" data-view="orders"><span aria-hidden="true">▣</span> Purchase orders</a>
+      </nav>
+      <p class="nav-label">Manage</p>
+      <nav class="navigation" aria-label="Management navigation">
+        <a class="nav-link" href="#budget" data-view="budget"><span aria-hidden="true">◉</span> Department budget</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="avatar">AD</div>
+        <div class="profile"><strong>Alex Demo</strong><span>Procurement officer</span></div>
+        <span class="profile-menu" aria-hidden="true">•••</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-button" id="menu-button" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+        <div class="breadcrumbs"><span>Workspace</span><span aria-hidden="true">/</span><strong id="crumb">Dashboard</strong></div>
+        <label class="search">
+          <span aria-hidden="true">⌕</span>
+          <input id="search-input" type="search" placeholder="Search this page…" aria-label="Search current page">
+          <kbd>⌘ K</kbd>
+        </label>
+        <span class="demo-role">Demo workspace</span>
+        <button class="icon-button" type="button" aria-label="Notifications">♧<i></i></button>
+      </header>
+
+      <div class="content">
+        <div class="demo-notice" role="note">
+          <span class="notice-icon" aria-hidden="true">i</span>
+          <span><strong>Static demo</strong> — sample information only. Sign-in, saving, and live procurement workflows are not enabled on GitHub Pages.</span>
+          <a href="https://github.com/OpKrn/PMS-web#readme">About the project <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <section class="view active" id="view-dashboard" data-panel="dashboard">
+          <div class="page-heading">
+            <div><p class="eyebrow">FINANCIAL YEAR 2026–27</p><h1>Good morning, Alex <span aria-hidden="true">✦</span></h1><p class="subheading">Here’s what’s happening across your department.</p></div>
+            <button class="button primary" type="button" data-open-request><span aria-hidden="true">＋</span> Raise requisition</button>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span>Total requisitions</span><span class="stat-icon blue">▤</span></div><strong>24</strong><small><span class="trend">↗ 12%</span> vs last month</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Awaiting decision</span><span class="stat-icon amber">◷</span></div><strong>5</strong><small>Need your attention</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Orders raised</span><span class="stat-icon purple">▣</span></div><strong>8</strong><small>Across 6 vendors</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Available balance</span><span class="stat-icon green">₹</span></div><strong class="money">₹12.48L</strong><small>of ₹32.00L annual budget</small></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel budget-panel">
+              <div class="panel-heading"><div><h2>Department budget</h2><p>Electronics &amp; Computer Engineering</p></div><span class="pill neutral">ECE</span></div>
+              <div class="budget-total"><div><span class="muted-label">Annual budget</span><strong>₹32,00,000</strong></div><span class="budget-percent">61% committed</span></div>
+              <div class="progress" role="progressbar" aria-label="Budget committed" aria-valuenow="61" aria-valuemin="0" aria-valuemax="100"><span style="width:61%"></span></div>
+              <div class="budget-breakdown"><div><span class="legend-dot committed"></span><span>Committed</span><strong>₹19,52,000</strong></div><div><span class="legend-dot available"></span><span>Available</span><strong>₹12,48,000</strong></div></div>
+              <div class="budget-foot">Available balance is checked before a purchase order is issued.</div>
+            </article>
+            <article class="panel activity-panel">
+              <div class="panel-heading"><div><h2>Monthly spend</h2><p>Purchase orders by month</p></div><span class="pill neutral">2026</span></div>
+              <div class="chart" role="img" aria-label="Monthly spend chart, highest in November">
+                <div class="chart-column"><span class="bar" style="height:34%"></span><small>Jul</small></div>
+                <div class="chart-column"><span class="bar" style="height:48%"></span><small>Aug</small></div>
+                <div class="chart-column"><span class="bar" style="height:41%"></span><small>Sep</small></div>
+                <div class="chart-column"><span class="bar" style="height:65%"></span><small>Oct</small></div>
+                <div class="chart-column"><span class="bar current" style="height:86%"></span><small>Nov</small></div>
+                <div class="chart-column"><span class="bar" style="height:52%"></span><small>Dec</small></div>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel table-panel">
+            <div class="panel-heading table-heading"><div><h2>Recent requisitions</h2><p>Track the latest requests from your department.</p></div><a class="text-link" href="#requisitions" data-view="requisitions">View all <span aria-hidden="true">→</span></a></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Requisition</th><th>Category</th><th class="right">Estimated cost</th><th>Raised</th><th>Status</th></tr></thead>
+                <tbody class="searchable">
+                  <tr><td><strong>Laboratory UPS systems</strong><small>CP-2026-041 · Alex Demo</small></td><td>Electrical</td><td class="right">₹1,84,000</td><td>02 Dec 2026</td><td><span class="status approved">Approved</span></td></tr>
+                  <tr><td><strong>Reference books — AI &amp; ML</strong><small>CP-2026-040 · Priya Nair</small></td><td>Books</td><td class="right">₹72,500</td><td>01 Dec 2026</td><td><span class="status review">Under review</span></td></tr>
+                  <tr><td><strong>Chemistry glassware set</strong><small>CP-2026-039 · Rohan Das</small></td><td>Laboratory</td><td class="right">₹48,200</td><td>29 Nov 2026</td><td><span class="status ordered">Ordered</span></td></tr>
+                  <tr><td><strong>Core network switches</strong><small>CP-2026-038 · Alex Demo</small></td><td>IT equipment</td><td class="right">₹1,26,000</td><td>27 Nov 2026</td><td><span class="status submitted">Submitted</span></td></tr>
+                  <tr><td><strong>Seminar hall projector</strong><small>CP-2026-037 · Meera Shah</small></td><td>Audio visual</td><td class="right">₹89,900</td><td>25 Nov 2026</td><td><span class="status received">Received</span></td></tr>
+                </tbody>
+              </table>
+              <p class="empty-state" hidden>No matching requisitions in this sample.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="view-requisitions" data-panel="requisitions" hidden>
+          <div class="page-heading"><div><p class="eyebrow">WORKSPACE</p><h1>Requisitions</h1><p class="subheading">Review and track department purchase requests.</p></div><button class="button primary" type="button" data-open-request><span aria-hidden="true">＋</span> Raise requisition</button></div>
+          <article class="panel table-panel">
+            <div class="panel-heading table-heading"><div><h2>All requests <span class="count-label">5</span></h2><p>Demo data · newest first</p></div><select class="select-filter" id="status-filter" aria-label="Filter by status"><option value="">All statuses</option><option>Approved</option><option>Under review</option><option>Ordered</option><option>Submitted</option><option>Received</option></select></div>
+            <div class="table-wrap"><table><thead><tr><th>Requisition</th><th>Category</th><th class="right">Estimated cost</th><th>Raised</th><th>Status</th></tr></thead><tbody class="searchable">
+              <tr><td><strong>Laboratory UPS systems</strong><small>CP-2026-041 · Alex Demo</small></td><td>Electrical</td><td class="right">₹1,84,000</td><td>02 Dec 2026</td><td><span class="status approved">Approved</span></td></tr>
+              <tr><td><strong>Reference books — AI &amp; ML</strong><small>CP-2026-040 · Priya Nair</small></td><td>Books</td><td class="right">₹72,500</td><td>01 Dec 2026</td><td><span class="status review">Under review</span></td></tr>
+              <tr><td><strong>Chemistry glassware set</strong><small>CP-2026-039 · Rohan Das</small></td><td>Laboratory</td><td class="right">₹48,200</td><td>29 Nov 2026</td><td><span class="status ordered">Ordered</span></td></tr>
+              <tr><td><strong>Core network switches</strong><small>CP-2026-038 · Alex Demo</small></td><td>IT equipment</td><td class="right">₹1,26,000</td><td>27 Nov 2026</td><td><span class="status submitted">Submitted</span></td></tr>
+              <tr><td><strong>Seminar hall projector</strong><small>CP-2026-037 · Meera Shah</small></td><td>Audio visual</td><td class="right">₹89,900</td><td>25 Nov 2026</td><td><span class="status received">Received</span></td></tr>
+            </tbody></table><p class="empty-state" hidden>No matching requisitions in this sample.</p></div>
+          </article>
+        </section>
+
+        <section class="view" id="view-vendors" data-panel="vendors" hidden>
+          <div class="page-heading"><div><p class="eyebrow">DIRECTORY</p><h1>Vendors</h1><p class="subheading">A quick look at approved suppliers in the demo workspace.</p></div><span class="pill neutral">3 sample vendors</span></div>
+          <div class="vendor-grid">
+            <article class="panel vendor-card"><div class="vendor-avatar">NS</div><div><h2>Nova Systems India</h2><p>IT equipment · Bengaluru</p></div><span class="status approved">Active</span><div class="vendor-meta"><span>GSTIN</span><strong>29AABCN1234F1Z5</strong><span>Contact</span><strong>sales@novasystems.example</strong></div></article>
+            <article class="panel vendor-card"><div class="vendor-avatar violet">PE</div><div><h2>Precision Edu Supplies</h2><p>Books &amp; stationery · Pune</p></div><span class="status approved">Active</span><div class="vendor-meta"><span>GSTIN</span><strong>27AAGCP5678D1Z2</strong><span>Contact</span><strong>hello@precisionedu.example</strong></div></article>
+            <article class="panel vendor-card"><div class="vendor-avatar teal">LS</div><div><h2>Labwise Scientific Co.</h2><p>Laboratory supplies · Chennai</p></div><span class="status approved">Active</span><div class="vendor-meta"><span>GSTIN</span><strong>33AACCL9012H1Z8</strong><span>Contact</span><strong>orders@labwise.example</strong></div></article>
+          </div>
+          <p class="data-caption">All names and contact details shown here are fictional examples.</p>
+        </section>
+
+        <section class="view" id="view-orders" data-panel="orders" hidden>
+          <div class="page-heading"><div><p class="eyebrow">WORKSPACE</p><h1>Purchase orders</h1><p class="subheading">Orders issued against approved requisitions.</p></div><span class="pill neutral">8 orders this year</span></div>
+          <article class="panel table-panel"><div class="panel-heading table-heading"><div><h2>Recent orders</h2><p>Sample orders for preview only.</p></div></div><div class="table-wrap"><table><thead><tr><th>Order</th><th>Vendor</th><th>Requisition</th><th class="right">Amount</th><th>Status</th></tr></thead><tbody class="searchable">
+            <tr><td><strong class="mono">PO-2026-008</strong><small>Issued 29 Nov 2026</small></td><td>Labwise Scientific Co.</td><td>Chemistry glassware set</td><td class="right">₹48,200</td><td><span class="status received">Received</span></td></tr>
+            <tr><td><strong class="mono">PO-2026-007</strong><small>Issued 24 Nov 2026</small></td><td>Nova Systems India</td><td>Wireless access points</td><td class="right">₹96,000</td><td><span class="status ordered">Dispatched</span></td></tr>
+            <tr><td><strong class="mono">PO-2026-006</strong><small>Issued 18 Nov 2026</small></td><td>Precision Edu Supplies</td><td>Physics lab manuals</td><td class="right">₹31,600</td><td><span class="status ordered">Ordered</span></td></tr>
+          </tbody></table><p class="empty-state" hidden>No matching orders in this sample.</p></div></article>
+        </section>
+
+        <section class="view" id="view-budget" data-panel="budget" hidden>
+          <div class="page-heading"><div><p class="eyebrow">MANAGE</p><h1>Department budget</h1><p class="subheading">Illustrative allocation for Electronics &amp; Computer Engineering.</p></div><span class="pill neutral">FY 2026–27</span></div>
+          <article class="panel budget-detail"><div class="panel-heading"><div><h2>Annual allocation</h2><p>Budget health for the current financial year</p></div><span class="pill positive">Within budget</span></div><div class="budget-large"><span>₹32,00,000</span><small>total allocation</small></div><div class="progress large" role="progressbar" aria-label="Budget committed" aria-valuenow="61" aria-valuemin="0" aria-valuemax="100"><span style="width:61%"></span></div><div class="budget-breakdown"><div><span class="legend-dot committed"></span><span>Committed to orders</span><strong>₹19,52,000</strong></div><div><span class="legend-dot available"></span><span>Available to spend</span><strong>₹12,48,000</strong></div></div></article>
+          <div class="budget-note"><span aria-hidden="true">ⓘ</span><p>This is sample budget data for a static preview. The live application validates available funds before issuing a purchase order.</p></div>
+        </section>
+
+        <footer class="footer"><span>CampusProcure <span class="footer-version">· Web demo</span></span><span>Sample data only · <a href="https://github.com/OpKrn/PMS-web">View source on GitHub ↗</a></span></footer>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="request-dialog" id="request-dialog" aria-labelledby="dialog-title">
+    <form id="request-form">
+      <div class="dialog-heading"><div><p class="eyebrow">STATIC PREVIEW</p><h2 id="dialog-title">Raise a requisition</h2></div><button class="close-button" type="button" data-close-request aria-label="Close dialog">×</button></div>
+      <p class="dialog-copy">Preview the request form. Submitting will not save or send a request.</p>
+      <label class="form-field">Request title<input name="title" required maxlength="100" placeholder="e.g. Laboratory equipment"></label>
+      <div class="form-row"><label class="form-field">Category<select name="category" required><option value="">Select category</option><option>IT equipment</option><option>Laboratory supplies</option><option>Books and stationery</option><option>Furniture</option><option>Other</option></select></label><label class="form-field">Estimated cost (₹)<input name="cost" type="number" min="1" required placeholder="50000"></label></div>
+      <label class="form-field">Business justification<textarea name="justification" rows="3" required placeholder="What is needed and why?"></textarea></label>
+      <div class="dialog-actions"><button class="button secondary" type="button" data-close-request>Cancel</button><button class="button primary" type="submit">Preview request</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

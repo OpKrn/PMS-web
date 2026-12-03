@@ -7,6 +7,14 @@ you already have, with the pieces a server needs: a WSGI entry point, gunicorn,
 a Postgres driver, a health probe, proxy handling, and configuration read only
 from environment variables.
 
+The repository also includes a **static GitHub Pages preview** in `docs/`.
+GitHub Pages cannot run this Flask application: the preview uses sample data,
+does not provide sign-in, and does not save or process requisitions. Push to
+`main` to update the preview. To enable it, open the repository's Settings >
+Pages and choose **Deploy from a branch**, branch `main`, folder `/docs`.
+The site URL is `https://opkrn.github.io/PMS-web/`. For the full application,
+use the Render blueprint below.
+
 Copy the contents of this folder into the root of your GitHub repository,
 commit, and push. Then pick one of the four hosting routes below.
 
@@ -15,6 +23,7 @@ commit, and push. Then pick one of the four hosting routes below.
       Procfile                start command for Render, Railway, Heroku, Fly
       render.yaml             one-click blueprint: web service + Postgres
       Dockerfile              container image, non-root, with a health check
+      docs/                   static GitHub Pages preview (sample data only)
       requirements.txt        production dependencies
       .env.example            every setting, with notes
       .gitignore  .dockerignore  .python-version
